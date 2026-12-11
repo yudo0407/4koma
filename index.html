@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4コマ発想ノート</title>
+<style>
+:root {
+  --wine: #800020;
+  --wine-light: #f5e9ed;
+  --paper: #faf8f7;
+  --line: #e7dedf;
+  --text: #302b2c;
+  --muted: #887d80;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+}
+header {
+  background: var(--wine);
+  color: white;
+  padding: 22px 20px;
+}
+header h1 {
+  font-size: 21px;
+  margin: 0;
+  font-weight: 600;
+}
+header p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  opacity: .8;
+}
+main {
+  max-width: 680px;
+  margin: auto;
+  padding: 20px 16px 60px;
+}
+section {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.primary {
+  width: 100%;
+  background: var(--wine);
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 17px;
+}
+.secondary {
+  background: var(--wine-light);
+  color: var(--wine);
+}
+.small {
+  padding: 7px 11px;
+  font-size: 12px;
+}
+#category {
+  color: var(--wine);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+#topic {
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+#detailArea { display: none; }
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.word {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 9px 13px;
+  font-size: 13px;
+}
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 13px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.8;
+  background: #fff;
+}
+textarea:focus {
+  outline: 2px solid var(--wine-light);
+  border-color: var(--wine);
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.actions button { flex: 1; }
+.saved-item {
+  border-top: 1px solid var(--line);
+  padding: 15px 0;
+}
+.saved-item:first-child { border-top: 0; padding-top: 0; }
+.saved-category {
+  color: var(--wine);
+  font-size: 11px;
+}
+.saved-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 4px 0 8px;
+}
+.saved-text {
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-bottom: 10px;
+}
+.saved-actions {
+  display: flex;
+  gap: 7px;
+}
+.empty {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  padding: 20px 0;
+}
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 15px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>4コマ発想ノート</h1>
+  <p>お題を引いて、発想を広げる。</p>
+</header>
+
+<main>
+
+<section>
+  <p class="section-title">01 / お題ガチャ</p>
+  <div id="category">まだお題がありません</div>
+  <h2 id="topic">何が出るかはお楽しみ</h2>
+  <button class="primary" onclick="drawTopic()">お題を引く</button>
+</section>
+
+<section id="detailArea">
+  <p class="section-title">02 / 関連する言葉</p>
+  <div class="words" id="words"></div>
+</section>
+
+<section id="memoArea">
+  <p class="section-title">03 / 4コマのメモ</p>
+  <textarea id="memo" placeholder="思いついた4コマの内容を自由に書いてください。&#10;&#10;1コマ目：&#10;2コマ目：&#10;3コマ目：&#10;4コマ目："></textarea>
+  <div class="actions">
+    <button class="primary" onclick="saveMemo()">このメモを保存</button>
+  </div>
+  <p id="saveMessage" style="font-size:12px;color:#800020;"></p>
+</section>
+
+<section>
+  <p class="section-title">04 / 保存したメモ</p>
+  <div id="savedList"></div>
+</section>
+
+</main>
+
+<footer>4コマ発想ノート</footer>
+
+<script>
+const topics = [
+{
+ category:"単語",
+ title:"時計",
+ words:["時間","腕時計","待ち合わせ","タイムマシン","遅刻","アラーム","秒針","砂時計","時計台","電池切れ","時間割","寿命","カウントダウン","時差","目覚まし","修理","古時計","約束","午前0時","時間旅行"]
+},
+{
+ category:"単語",
+ title:"カレー",
+ words:["福神漬け","辛口","甘口","隠し味","家庭の味","給食","レトルト","スプーン","インド","ナン","ご飯","じゃがいも","一晩寝かせる","大盛り","カレーうどん","汗","匂い","二日目","ルー","鍋"]
+},
+{
+ category:"単語",
+ title:"宇宙",
+ words:["宇宙人","月","火星","土星","ブラックホール","無重力","宇宙船","隕石","銀河","宇宙服","地球","ロケット","星座","宇宙飛行士","UFO","交信","酸素","ワープ","惑星","宇宙旅行"]
+},
+{
+ category:"単語",
+ title:"学校",
+ words:["テスト","宿題","給食","黒板","先生","校長","遅刻","居残り","体育祭","文化祭","卒業式","教室","廊下","保健室","職員室","上履き","制服","チャイム","夏休み","通知表"]
+},
+{
+ category:"単語",
+ title:"コンビニ",
+ words:["レジ","店員","おにぎり","弁当","肉まん","コピー機","公共料金","深夜","新商品","ポイントカード","袋","ホットスナック","ATM","雑誌","アイス","トイレ","セール","賞味期限","セルフレジ","廃棄"]
+},
+{
+ category:"単語",
+ title:"犬",
+ words:["散歩","首輪","リード","犬小屋","ドッグフード","しっぽ","肉球","吠える","番犬","迷子","芸","お手","おやつ","飼い主","動物病院","毛","犬種","ドッグラン","忠犬","遠吠え"]
+},
+{
+ category:"単語",
+ title:"就職",
+ words:["面接","履歴書","スーツ","志望動機","内定","不採用","初出勤","上司","給料","ボーナス","残業","退職","転職","名刺","研修","歓迎会","通勤","有給","会社説明会","適性検査"]
+},
+{
+ category:"単語",
+ title:"旅行",
+ words:["旅館","ホテル","観光地","お土産","迷子","地図","新幹線","飛行機","温泉","観光客","記念写真","パスポート","荷造り","乗り遅れ","自由時間","旅行代理店","絶景","道の駅","食べ歩き","帰り道"]
+},
+{
+ category:"単語",
+ title:"病院",
+ words:["診察","注射","待合室","受付","問診票","薬","看護師","医者","健康診断","体温計","聴診器","レントゲン","入院","退院","予約","診察券","消毒","検査","薬局","病院食"]
+},
+{
+ category:"口語・セリフ",
+ title:"人生半分損してる",
+ words:["大げさ","好み","価値観","食わず嫌い","おすすめ","絶賛","未体験","人生","後悔","趣味","流行","知ったかぶり","比較","自慢","押しつけ","感動","初体験","秘密","常識","大発見"]
+},
+{
+ category:"口語・セリフ",
+ title:"騙されたと思って",
+ words:["怪しい話","勧誘","健康食品","通販","友人の紹介","実験","約束","疑い","信用","口コミ","限定品","無料体験","一口だけ","ドッキリ","罠","保証","返品","説得","失敗","大成功"]
+},
+{
+ category:"口語・セリフ",
+ title:"ここだけの話",
+ words:["秘密","内緒話","噂","秘密基地","口止め","密告","盗み聞き","秘密会議","極秘情報","社内事情","暴露","秘密兵器","秘密の趣味","隠し事","秘密結社","伝言","秘密の日記","目撃者","約束","秘密の場所"]
+},
+{
+ category:"口語・セリフ",
+ title:"別に怒ってないけど",
+ words:["不機嫌","沈黙","ため息","目線","言い訳","気まずい","誤解","謝罪","強がり","表情","声のトーン","既読無視","無言","機嫌","遠回し","本音","建前","八つ当たり","仲直り","我慢"]
+},
+{
+ category:"口語・セリフ",
+ title:"知らない方が幸せだった",
+ words:["秘密","真実","裏側","ネタバレ","裏事情","好奇心","検索","後悔","勘違い","思い込み","都市伝説","説明書","過去","記録","証拠","発覚","誤解","隠し事","現実","真相"]
+},
+{
+ category:"口語・セリフ",
+ title:"一生のお願い",
+ words:["頼み事","借金","宿題","代役","約束","土下座","お願い","条件","貸し","恩返し","無理難題","交渉","秘密","最後","何度目","親友","家族","契約","断れない","見返り"]
+},
+{
+ category:"口語・セリフ",
+ title:"いや、そういう意味じゃなくて",
+ words:["誤解","言い間違い","説明","勘違い","言い訳","比喩","本音","建前","失言","会話","沈黙","訂正","例え話","聞き間違い","気まずい","ツッコミ","言葉足らず","すれ違い","弁解","余計な一言"]
+},
+{
+ category:"慣用句",
+ title:"猫の手も借りたい",
+ words:["忙しい","人手不足","猫","手伝い","仕事","大混乱","助っ人","肉球","爪","猫パンチ","休日出勤","締め切り","家事","分身","ロボット","助け合い","人材募集","大掃除","猫カフェ","寝不足"]
+},
+{
+ category:"慣用句",
+ title:"石の上にも三年",
+ words:["我慢","修行","忍耐","修行僧","座禅","石","冷たい","長時間","継続","努力","成功","根性","修行場","記録","三日坊主","修業","辛抱","修行仲間","達成","ご褒美"]
+},
+{
+ category:"慣用句",
+ title:"急がば回れ",
+ words:["近道","遠回り","地図","迷子","渋滞","裏道","安全","焦り","時間","近道の罠","寄り道","徒歩","自転車","競争","回り道","効率","慎重","冒険","道案内","目的地"]
+},
+{
+ category:"あるある",
+ title:"テストで名前を書いていないから0点",
+ words:["答案用紙","名前欄","採点","先生","赤ペン","うっかり","満点","白紙","受験番号","提出","焦り","見直し","テスト返却","居残り","勘違い","書き忘れ","本人確認","成績","追試","絶望"]
+},
+{
+ category:"あるある",
+ title:"リモコンが見つからない",
+ words:["ソファ","テレビ","電池","クッション","家族","探し物","テーブル","冷蔵庫","座布団","隙間","寝室","エアコン","リモコン","スマホ","紛失","片付け","掃除","別の部屋","ポケット","灯台下暗し"]
+},
+{
+ category:"あるある",
+ title:"寝る前にスマホを見てしまう",
+ words:["夜更かし","通知","動画","SNS","目覚まし","充電","寝不足","スクロール","おすすめ","時間泥棒","布団","アラーム","ブルーライト","既読","返信","ゲーム","明日の予定","二度寝","深夜","朝寝坊"]
+},
+{
+ category:"あるある",
+ title:"店員を呼びたいのに目が合わない",
+ words:["飲食店","注文","メニュー","呼び鈴","店員","視線","遠慮","タイミング","隣の客","追加注文","水","レジ","手を挙げる","声","沈黙","気まずい","満席","厨房","注文票","会計"]
+},
+{
+ category:"あるある",
+ title:"あと5分だけ寝る",
+ words:["二度寝","目覚まし","寝坊","布団","休日","遅刻","スヌーズ","夢","朝","アラーム","睡眠","時計","出勤","授業","冬","暖房","夜更かし","疲労","言い訳","起床"]
+},
+{
+ category:"あるある",
+ title:"冷蔵庫を開けたのに何を取りに来たか忘れる",
+ words:["物忘れ","冷蔵庫","牛乳","卵","食材","買い物","メモ","記憶","献立","扉","賞味期限","飲み物","おやつ","料理","空腹","閉め忘れ","家族","冷凍庫","探し物","無意識"]
+},
+{
+ category:"あるある",
+ title:"知らない番号から電話がかかってくる",
+ words:["着信","迷惑電話","営業","詐欺","留守番電話","折り返し","番号検索","非通知","スマホ","緊張","仕事","家族","間違い電話","予約確認","警察","アンケート","無言電話","着信拒否","電話帳","不在着信"]
+},
+{
+ category:"あるある",
+ title:"集合時間の30分前に着いてしまう",
+ words:["待ち合わせ","遅刻","早起き","時計","駅前","カフェ","暇つぶし","友人","連絡","集合場所","電車","時間管理","予定","行列","ベンチ","スマホ","余裕","焦り","道に迷う","約束"]
+},
+{
+ category:"口語・セリフ",
+ title:"聞いてないよ",
+ words:["説明不足","連絡ミス","予定変更","約束","会議","学校","仕事","驚き","勘違い","追加料金","規則","注意事項","契約","サプライズ","聞き間違い","言った言わない","記憶","確認","責任","言い訳"]
+},
+{
+ category:"口語・セリフ",
+ title:"今から本気出す",
+ words:["先延ばし","やる気","目標","宿題","締め切り","筋トレ","勉強","掃除","決意","三日坊主","言い訳","計画","誘惑","休憩","集中","寝坊","明日から","気合","挑戦","現実"]
+},
+{
+ category:"口語・セリフ",
+ title:"そんなつもりじゃなかった",
+ words:["誤解","失言","冗談","本音","謝罪","言い訳","勘違い","余計な一言","いたずら","失敗","表情","沈黙","気まずさ","弁解","後悔","すれ違い","伝言","噂","約束","責任"]
+}
+];
+
+let currentTopic = null;
+let editingId = null;
+let saved = loadSaved();
+
+function loadSaved() {
+  try {
+    return JSON.parse(localStorage.getItem("4koma_saved") || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+function persist() {
+  localStorage.setItem("4koma_saved", JSON.stringify(saved));
+}
+
+function drawTopic() {
+  let next;
+  if (topics.length === 1) {
+    next = topics[0];
+  } else {
+    do {
+      next = topics[Math.floor(Math.random() * topics.length)];
+    } while (currentTopic && next.title === currentTopic.title);
+  }
+
+  currentTopic = next;
+  editingId = null;
+  document.getElementById("category").textContent = next.category;
+  document.getElementById("topic").textContent = next.title;
+  document.getElementById("detailArea").style.display = "block";
+  document.getElementById("memoArea").style.display = "block";
+  document.getElementById("memo").value = "";
+  document.getElementById("saveMessage").textContent = "";
+  showWords(next.words);
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function showWords(words) {
+  const area = document.getElementById("words");
+  area.innerHTML = "";
+  words.slice(0,20).forEach(word => {
+    const span = document.createElement("span");
+    span.className = "word";
+    span.textContent = word;
+    area.appendChild(span);
+  });
+}
+
+function saveMemo() {
+  if (!currentTopic) {
+    alert("先にお題を引いてください。");
+    return;
+  }
+
+  const content = document.getElementById("memo").value.trim();
+  if (!content) {
+    alert("メモを入力してください。");
+    return;
+  }
+
+  if (editingId) {
+    const item = saved.find(x => x.id === editingId);
+    if (item) item.content = content;
+  } else {
+    saved.unshift({
+      id: Date.now().toString(),
+      category: currentTopic.category,
+      title: currentTopic.title,
+      content: content,
+      date: new Date().toLocaleString("ja-JP")
+    });
+  }
+
+  persist();
+  editingId = null;
+  document.getElementById("memo").value = "";
+  document.getElementById("saveMessage").textContent = "保存しました。";
+  renderSaved();
+}
+
+function renderSaved() {
+  const area = document.getElementById("savedList");
+  area.innerHTML = "";
+
+  if (saved.length === 0) {
+    area.innerHTML = '<div class="empty">まだ保存したメモはありません。</div>';
+    return;
+  }
+
+  saved.forEach(item => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "saved-item";
+
+    const category = document.createElement("div");
+    category.className = "saved-category";
+    category.textContent = item.category + " ・ " + item.date;
+
+    const title = document.createElement("div");
+    title.className = "saved-title";
+    title.textContent = item.title;
+
+    const content = document.createElement("div");
+    content.className = "saved-text";
+    content.textContent = item.content;
+
+    const actions = document.createElement("div");
+    actions.className = "saved-actions";
+
+    const edit = document.createElement("button");
+    edit.className = "secondary small";
+    edit.textContent = "編集";
+    edit.onclick = () => editMemo(item.id);
+
+    const del = document.createElement("button");
+    del.className = "secondary small";
+    del.textContent = "削除";
+    del.onclick = () => deleteMemo(item.id);
+
+    actions.append(edit, del);
+    wrapper.append(category, title, content, actions);
+    area.appendChild(wrapper);
+  });
+}
+
+function editMemo(id) {
+  const item = saved.find(x => x.id === id);
+  if (!item) return;
+
+  const found = topics.find(x => x.title === item.title);
+  currentTopic = found || {
+    category: item.category,
+    title: item.title,
+    words: []
+  };
+
+  editingId = id;
+  document.getElementById("category").textContent = item.category;
+  document.getElementById("topic").textContent = item.title;
+  document.getElementById("detailArea").style.display = "block";
+  document.getElementById("memoArea").style.display = "block";
+  showWords(currentTopic.words);
+  document.getElementById("memo").value = item.content;
+  document.getElementById("saveMessage").textContent = "編集モードです。保存すると上書きされます。";
+  document.getElementById("memoArea").scrollIntoView({behavior:"smooth"});
+}
+
+function deleteMemo(id) {
+  if (!confirm("このメモを削除しますか？")) return;
+  saved = saved.filter(x => x.id !== id);
+  persist();
+  renderSaved();
+}
+
+renderSaved();
+</script>
+</body>
+</html>
